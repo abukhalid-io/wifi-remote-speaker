@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<title>Setup WiFi - Speaker AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --accent: #6366f1;
+    --accent-dark: #4338ca;
+    --bg-grad-1: #4f46e5;
+    --bg-grad-2: #9333ea;
+    --text-main: #1e1b2e;
+    --text-muted: #6b7280;
+    --card-bg: #ffffff;
+    --border: #e5e7eb;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--bg-grad-1), var(--bg-grad-2));
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    color: var(--text-main);
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(30, 20, 60, 0.35);
+    max-width: 440px;
+    width: 100%;
+    padding: 32px 28px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-icon svg { width: 24px; height: 24px; }
+
+  h1 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 2px 0 0;
+  }
+
+  .intro {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 18px 0 24px;
+    padding: 12px 14px;
+    background: #f5f4fb;
+    border-radius: 12px;
+  }
+
+  .steps {
+    display: flex;
+    align-items: center;
+    margin-bottom: 26px;
+  }
+
+  .step-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  .step-dot.active { background: var(--accent); color: #fff; }
+  .step-dot.done { background: #10b981; color: #fff; }
+
+  .step-line {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    margin: 0 4px;
+    border-radius: 3px;
+    transition: background 0.25s;
+  }
+
+  .step-line.done { background: #10b981; }
+
+  .warn {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    display: none;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin: 16px 0 6px;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+    background: #fafafa;
+  }
+
+  input:focus { border-color: var(--accent); background: #fff; }
+
+  button {
+    width: 100%;
+    padding: 13px;
+    font-size: 14.5px;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 18px;
+    background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2));
+    color: #fff;
+    transition: transform 0.12s, box-shadow 0.12s, opacity 0.15s;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+  }
+
+  button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(79, 70, 229, 0.45); }
+  button:active:not(:disabled) { transform: translateY(0); }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  button.secondary {
+    background: #f3f2fb;
+    color: var(--accent-dark);
+    box-shadow: none;
+    border: 1.5px solid #e5e2f7;
+  }
+
+  button.secondary:hover:not(:disabled) {
+    background: #ebe9fa;
+    box-shadow: none;
+  }
+
+  #step2, #step3 { display: none; margin-top: 4px; }
+
+  .scan-status {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    text-align: center;
+  }
+
+  #networkList {
+    margin-top: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    max-height: 240px;
+    overflow-y: auto;
+    display: none;
+  }
+
+  .net-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #f0f0f4;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.12s;
+  }
+
+  .net-row:last-child { border-bottom: none; }
+  .net-row:hover { background: #f8f7fd; }
+
+  .net-row.selected {
+    background: #eef0ff;
+    font-weight: 600;
+  }
+
+  .net-name { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+  .net-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .signal-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .signal-bars i {
+    width: 4px;
+    border-radius: 2px;
+    background: #d8d8e2;
+    display: block;
+  }
+
+  .signal-bars i:nth-child(1) { height: 40%; }
+  .signal-bars i:nth-child(2) { height: 70%; }
+  .signal-bars i:nth-child(3) { height: 100%; }
+
+  .signal-bars.strength-1 i:nth-child(1) { background: #f59e0b; }
+  .signal-bars.strength-2 i:nth-child(1),
+  .signal-bars.strength-2 i:nth-child(2) { background: #10b981; }
+  .signal-bars.strength-3 i:nth-child(1),
+  .signal-bars.strength-3 i:nth-child(2),
+  .signal-bars.strength-3 i:nth-child(3) { background: #10b981; }
+
+  .check {
+    color: var(--accent);
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .manual-link {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--accent-dark);
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .manual-link:hover { text-decoration: underline; }
+
+  #log {
+    margin-top: 22px;
+    padding: 14px;
+    background: #14121f;
+    color: #d1fae5;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    min-height: 54px;
+    max-height: 160px;
+    overflow-y: auto;
+    line-height: 1.6;
+  }
+
+  .footnote {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin: 10px 2px 0;
+    line-height: 1.5;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3C7 3 3 7 3 12s4 9 9 9 9-4 9-9-4-9-9-9Z" stroke="white" stroke-width="1.6"/>
+          <circle cx="12" cy="12" r="3.2" stroke="white" stroke-width="1.6"/>
+          <circle cx="12" cy="12" r="1" fill="white"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Setup WiFi Speaker AI</h1>
+        <p class="subtitle">Provisioning lewat Bluetooth</p>
+      </div>
+    </div>
+
+    <p class="intro">
+      Halaman ini kirim SSID &amp; password ke speaker lewat Bluetooth (Web Bluetooth API) —
+      tidak lewat internet, jadi laptop/HP-mu harus berada dekat &amp; Bluetooth aktif.
+      Pastikan speaker dalam mode provisioning (status "WAITING_CREDENTIALS").
+    </p>
+
+    <div class="steps">
+      <div class="step-dot active" id="dot1">1</div>
+      <div class="step-line" id="line1"></div>
+      <div class="step-dot" id="dot2">2</div>
+      <div class="step-line" id="line2"></div>
+      <div class="step-dot" id="dot3">3</div>
+    </div>
+
+    <div id="unsupported" class="warn">
+      Browser ini tidak mendukung Web Bluetooth. Pakai <b>Chrome atau Edge</b> di
+      desktop/laptop, atau <b>Chrome di Android</b>. Safari (iOS/Mac) dan Firefox
+      belum didukung.
+    </div>
+
+    <!-- STEP 1: connect -->
+    <button id="btnConnect">Hubungkan ke Speaker (Bluetooth)</button>
+
+    <!-- STEP 2: scan & pick network -->
+    <div id="step2">
+      <button id="btnScan" class="secondary">Cari Jaringan WiFi</button>
+      <div id="scanStatus" class="scan-status"></div>
+      <div id="networkList"></div>
+      <span id="manualLink" class="manual-link">Jaringan tidak muncul di list? Isi manual</span>
+    </div>
+
+    <!-- STEP 3: password + submit -->
+    <div id="step3">
+      <label>Jaringan terpilih</label>
+      <input id="ssid" type="text" placeholder="Nama_WiFi_Rumah" />
+
+      <label>Password WiFi</label>
+      <input id="pass" type="password" placeholder="Password" />
+
+      <button id="btnSend">Kirim WiFi ke Speaker</button>
+    </div>
+
+    <div id="log">Belum terhubung.</div>
+    <p class="footnote">
+      Setelah terkirim, speaker akan mencoba konek ke WiFi tersebut dan status
+      (CONNECTING / CONNECTED:ip / FAILED) akan muncul di log di atas.
+    </p>
+  </div>
+
+<script>
+  const SERVICE_UUID     = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+  const WIFI_CHAR_UUID   = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+  const STATUS_CHAR_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+  const SCAN_CHAR_UUID   = "6e400004-b5a3-f393-e0a9-e50e24dcca9e";
+  const CONTROL_CHAR_UUID= "6e400005-b5a3-f393-e0a9-e50e24dcca9e";
+
+  let wifiChar = null;
+  let controlChar = null;
+  let foundNetworks = []; // {ssid, rssi}
+  let selectedSsid = null;
+
+  const logEl = document.getElementById("log");
+  const btnConnect = document.getElementById("btnConnect");
+  const btnScan = document.getElementById("btnScan");
+  const btnSend = document.getElementById("btnSend");
+  const step2 = document.getElementById("step2");
+  const step3 = document.getElementById("step3");
+  const networkListEl = document.getElementById("networkList");
+  const scanStatusEl = document.getElementById("scanStatus");
+  const manualLink = document.getElementById("manualLink");
+  const ssidInput = document.getElementById("ssid");
+
+  const dot1 = document.getElementById("dot1");
+  const dot2 = document.getElementById("dot2");
+  const dot3 = document.getElementById("dot3");
+  const line1 = document.getElementById("line1");
+  const line2 = document.getElementById("line2");
+
+  function log(msg) {
+    logEl.textContent += "\n" + msg;
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function signalStrength(rssi) {
+    if (rssi >= -55) return 3;
+    if (rssi >= -70) return 2;
+    return 1;
+  }
+
+  function signalBarsHtml(rssi) {
+    const s = signalStrength(rssi);
+    return '<span class="signal-bars strength-' + s + '"><i></i><i></i><i></i></span>';
+  }
+
+  function goToStep(n) {
+    dot1.className = "step-dot " + (n > 1 ? "done" : "active");
+    dot2.className = "step-dot " + (n > 2 ? "done" : n === 2 ? "active" : "");
+    dot3.className = "step-dot " + (n === 3 ? "active" : "");
+    line1.className = "step-line " + (n >= 2 ? "done" : "");
+    line2.className = "step-line " + (n >= 3 ? "done" : "");
+  }
+
+  if (!navigator.bluetooth) {
+    document.getElementById("unsupported").style.display = "block";
+    btnConnect.disabled = true;
+  }
+
+  btnConnect.addEventListener("click", async () => {
+    try {
+      logEl.textContent = "Mencari device \"SpeakerAI-Setup\"...";
+      const device = await navigator.bluetooth.requestDevice({
+        filters: [{ name: "SpeakerAI-Setup" }],
+        optionalServices: [SERVICE_UUID]
+      });
+
+      log("Ditemukan: " + device.name + ", menghubungkan GATT...");
+      const server = await device.gatt.connect();
+      const service = await server.getPrimaryService(SERVICE_UUID);
+
+      wifiChar = await service.getCharacteristic(WIFI_CHAR_UUID);
+      controlChar = await service.getCharacteristic(CONTROL_CHAR_UUID);
+
+      const statusChar = await service.getCharacteristic(STATUS_CHAR_UUID);
+      await statusChar.startNotifications();
+      statusChar.addEventListener("characteristicvaluechanged", (event) => {
+        const value = new TextDecoder().decode(event.target.value);
+        log("[Status speaker] " + value);
+      });
+
+      const scanChar = await service.getCharacteristic(SCAN_CHAR_UUID);
+      await scanChar.startNotifications();
+      scanChar.addEventListener("characteristicvaluechanged", (event) => {
+        const value = new TextDecoder().decode(event.target.value);
+        if (value === "__SCAN_DONE__") {
+          onScanDone();
+          return;
+        }
+        const [ssid, rssi] = value.split("\t");
+        if (ssid) addNetworkToList(ssid, parseInt(rssi, 10));
+      });
+
+      log("Terhubung. Lanjut ke langkah 2.");
+      step2.style.display = "block";
+      goToStep(2);
+    } catch (err) {
+      log("Error: " + err);
+    }
+  });
+
+  btnScan.addEventListener("click", async () => {
+    if (!controlChar) return;
+    foundNetworks = [];
+    selectedSsid = null;
+    networkListEl.innerHTML = "";
+    networkListEl.style.display = "none";
+    step3.style.display = "none";
+    scanStatusEl.textContent = "Mencari jaringan WiFi di sekitar...";
+    btnScan.disabled = true;
+    try {
+      await controlChar.writeValue(new TextEncoder().encode("SCAN"));
+    } catch (err) {
+      log("Gagal memicu scan: " + err);
+      btnScan.disabled = false;
+    }
+  });
+
+  function addNetworkToList(ssid, rssi) {
+    const existing = foundNetworks.find(n => n.ssid === ssid);
+    if (existing) {
+      existing.rssi = Math.max(existing.rssi, rssi);
+    } else {
+      foundNetworks.push({ ssid, rssi });
+    }
+    foundNetworks.sort((a, b) => b.rssi - a.rssi);
+    renderNetworkList();
+  }
+
+  function renderNetworkList() {
+    networkListEl.style.display = "block";
+    networkListEl.innerHTML = "";
+    foundNetworks.forEach(net => {
+      const row = document.createElement("div");
+      const isSelected = net.ssid === selectedSsid;
+      row.className = "net-row" + (isSelected ? " selected" : "");
+      row.innerHTML =
+        '<span class="net-name">' +
+          (isSelected ? '<span class="check">&#10003;</span>' : signalBarsHtml(net.rssi)) +
+          "<span>" + net.ssid + "</span>" +
+        "</span>" +
+        (isSelected ? "" : signalBarsHtml(net.rssi));
+      row.addEventListener("click", () => selectNetwork(net.ssid));
+      networkListEl.appendChild(row);
+    });
+  }
+
+  function selectNetwork(ssid) {
+    selectedSsid = ssid;
+    ssidInput.value = ssid;
+    renderNetworkList();
+    step3.style.display = "block";
+    goToStep(3);
+  }
+
+  function onScanDone() {
+    btnScan.disabled = false;
+    scanStatusEl.textContent = foundNetworks.length > 0
+      ? foundNetworks.length + " jaringan ditemukan. Pilih salah satu di bawah."
+      : "Tidak ada jaringan ditemukan. Coba scan ulang atau isi manual.";
+  }
+
+  manualLink.addEventListener("click", () => {
+    selectedSsid = null;
+    ssidInput.value = "";
+    step3.style.display = "block";
+    renderNetworkList();
+    goToStep(3);
+  });
+
+  btnSend.addEventListener("click", async () => {
+    if (!wifiChar) return;
+    const ssid = ssidInput.value.trim();
+    const pass = document.getElementById("pass").value;
+    if (!ssid) {
+      log("SSID tidak boleh kosong.");
+      return;
+    }
+    const payload = ssid + "|" + pass;
+    try {
+      await wifiChar.writeValue(new TextEncoder().encode(payload));
+      log("Terkirim: SSID=\"" + ssid + "\". Menunggu speaker konek...");
+    } catch (err) {
+      log("Gagal kirim: " + err);
+    }
+  });
+</script>
+</body>
+</html>
